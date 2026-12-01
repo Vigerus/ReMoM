@@ -3,8 +3,8 @@
 #  ReMoM — windowed Master of Magic.
 # =========================================================================
 
-set_source_files_properties(ReMoM.c ReMoM_Init.c DeMoM.c Automation_Driver.c Settings_Ini.c Game_Save_Dump.c PROPERTIES LANGUAGE CXX)
-add_executable(ReMoM ReMoM.c ReMoM_Init.c Automation_Driver.c Settings_Ini.c)
+set_source_files_properties(ReMoM.c ReMoM_Init.c DeMoM.c Automation_Driver.c Settings_Ini.c MT32_ROM_Download.c Game_Save_Dump.c PROPERTIES LANGUAGE CXX)
+add_executable(ReMoM ReMoM.c ReMoM_Init.c Automation_Driver.c Settings_Ini.c MT32_ROM_Download.c)
 
 add_custom_target(run_pre_build_task
     COMMAND ${CMAKE_COMMAND} -E echo "Running pre-build task..."

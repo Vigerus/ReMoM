@@ -128,6 +128,9 @@ list(APPEND PLATFORM_SOURCES viewport/PFL_Viewport.c)
 # [Video] settings from ReMoM.ini (fullscreen PLAN phase 3), shared by every windowed backend.
 list(APPEND PLATFORM_SOURCES viewport/PFL_Video_Settings.c)
 
+# Platform_Download_File: WinHTTP on Windows, the curl / wget programs elsewhere (the MT-32 ROM download, src/MT32_ROM_Download.c).
+list(APPEND PLATFORM_SOURCES download/PFL_Download.c)
+
 set_source_files_properties(${PLATFORM_SOURCES} PROPERTIES LANGUAGE CXX)
 add_library(Platform STATIC ${PLATFORM_SOURCES})
 
@@ -147,5 +150,8 @@ target_include_directories(Platform PRIVATE
 )
 
 target_link_libraries(Platform PRIVATE ${PLATFORM_LINK_LIBS})
+if(WIN32)
+    target_link_libraries(Platform PRIVATE winhttp)
+endif()
 
 add_subdirectory(tests)
