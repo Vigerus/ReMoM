@@ -608,7 +608,7 @@ int16_t Unit_Mana_Upkeep(int16_t unit_idx)
     }
 
     // TODO  ¿ Torin The Chosen has no mana upkeep ?  ¿ why not just get it from the table ?
-    if((_UNITS[unit_idx].type & 0x22) == 0)  /* _Chosen */
+    if(_UNITS[unit_idx].type == ut_Chosen)
     {
         mana_upkeep += _unit_type_table[_UNITS[unit_idx].type].Upkeep;
     }
@@ -637,9 +637,9 @@ int16_t Unit_Mana_Upkeep(int16_t unit_idx)
 // mov     [bp+Enchants_HI], ax
 // mov     [bp+Enchants_LO], dx
             // Enchants_LO >>= Enchants_LO;
-            unit_enchantments = (unit_enchantments >> 1);
-
         }
+
+        unit_enchantments = (unit_enchantments >> 1);
 
     }
 
@@ -833,7 +833,8 @@ void Kill_Unit(int16_t unit_idx, int16_t kill_type)
 
                 }
 
-                _HEROES2[_UNITS[unit_idx].owner_idx]->heroes[_UNITS[unit_idx].type].Level = _UNITS[unit_idx].Level;
+                /* negative marks a dead hero that can be resurrected */
+                _HEROES2[_UNITS[unit_idx].owner_idx]->heroes[_UNITS[unit_idx].type].Level = -(_UNITS[unit_idx].Level + 1);
 
             }
             else  /* type 2 */
@@ -1152,15 +1153,14 @@ int16_t Player_Fame(int16_t player_idx)
         {
             hero_unit_idx = _players[player_idx].Heroes[itr_heroes].unit_idx;
             hero_unit_type = _UNITS[hero_unit_idx].type;
-// TODO              // p_heroes + (player_idx * 35 hero structs) + (type * sizeof s_HERO) + offset in struct to Abilities_LO
-// TODO              if( ((((struct s_HERO *)( (p0_heroes + (player_idx * sizeof(p0_heroes))) + (_UNITS[_players[player_idx].Heroes[itr_heroes].unit_idx].type * sizeof(struct s_HERO)) ))->Abilities_LO) & 0x08) != 0 )  /* Ab_Legendary */
-// TODO              {
-// TODO                  fame_points += ((_UNITS[hero_unit_idx].Level + 1) * 3);
-// TODO              }
-// TODO              if( ((((struct s_HERO *)( (p0_heroes + (player_idx * sizeof(p0_heroes))) + (_UNITS[_players[player_idx].Heroes[itr_heroes].unit_idx].type * sizeof(struct s_HERO)) ))->Abilities_LO) & 0x10) != 0 )  /* Ab_Legendary2 */
-// TODO              {
-// TODO                  fame_points += (((_UNITS[hero_unit_idx].Level + 1) * 9) / 2);
-// TODO              }
+            if(HERO_LEGENDARY(player_idx, hero_unit_type))
+            {
+                fame_points += ((_UNITS[hero_unit_idx].Level + 1) * 3);
+            }
+            if(HERO_LEGENDARY2(player_idx, hero_unit_type))
+            {
+                fame_points += (((_UNITS[hero_unit_idx].Level + 1) * 9) / 2);
+            }
         }
     }
 

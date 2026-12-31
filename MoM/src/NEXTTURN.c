@@ -1189,7 +1189,7 @@ int16_t Create_Unit(int16_t unit_type, int16_t owner_idx, int16_t wx, int16_t wy
             if(_CITIES[R_Param].population == 0)
             {
                 _CITIES[R_Param].Pop_10s = 3;
-                if(_CITIES[R_Param].owner_idx >= _num_players)
+                if(_CITIES[R_Param].owner_idx < _num_players)
                 {
                     for(itr = 0; itr < _num_players; itr++)
                     {
@@ -1223,7 +1223,7 @@ int16_t Create_Unit(int16_t unit_type, int16_t owner_idx, int16_t wx, int16_t wy
             _UNITS[_units].mutations = wq_Magic;                        
         }
         if(
-            (_players[owner_idx].Globals[CHAOS_SURGE] > 0)
+            (_players[owner_idx].Globals[DOOM_MASTERY] > 0)
             &&
             ((_unit_type_table[unit_type].Abilities & UA_FANTASTIC) == 0)
         )

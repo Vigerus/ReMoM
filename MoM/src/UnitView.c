@@ -1428,7 +1428,7 @@ void USW_Build_Effect_List(int16_t unit_idx, struct s_UV_List * specials_list, i
                     case HSA_LEGENDARY:
                     {
                         stu_strcpy(specials_list->names[specials_index], cnst_Legendary);
-                        ability_value = ((_UNITS[unit_idx].Level + 1) / 3);
+                        ability_value = ((_UNITS[unit_idx].Level + 1) * 3);
                     } break;
                     case HSA_LEGENDARY2:
                     {
@@ -1467,7 +1467,7 @@ void USW_Build_Effect_List(int16_t unit_idx, struct s_UV_List * specials_list, i
                     {
                         stu_strcpy(specials_list->names[specials_index], cnst_Constitution);
                         stu_strcat(specials_list->names[specials_index], cnst_SuperAbStar);
-                        ability_value = ((_UNITS[unit_idx].Level + 1) * 3);
+                        ability_value = (((_UNITS[unit_idx].Level + 1) * 3) / 2);
                     } break;
                     case HSA_MIGHT:
                     {
@@ -1478,7 +1478,7 @@ void USW_Build_Effect_List(int16_t unit_idx, struct s_UV_List * specials_list, i
                     {
                         stu_strcpy(specials_list->names[specials_index], cnst_Might);
                         stu_strcat(specials_list->names[specials_index], cnst_SuperAbStar);
-                        ability_value = ((_UNITS[unit_idx].Level + 1) * 3);
+                        ability_value = (((_UNITS[unit_idx].Level + 1) * 3) / 2);
                     } break;
                     case HSA_ARCANE_POWER:
                     {
@@ -1489,7 +1489,7 @@ void USW_Build_Effect_List(int16_t unit_idx, struct s_UV_List * specials_list, i
                     {
                         stu_strcpy(specials_list->names[specials_index], cnst_ArcanePower);
                         stu_strcat(specials_list->names[specials_index], cnst_SuperAbStar);
-                        ability_value = ((_UNITS[unit_idx].Level + 1) * 3);
+                        ability_value = (((_UNITS[unit_idx].Level + 1) * 3) / 2);
                     } break;
                     case HSA_SAGE:
                     {
@@ -1499,6 +1499,7 @@ void USW_Build_Effect_List(int16_t unit_idx, struct s_UV_List * specials_list, i
                         stu_itoa(ability_value, temp_string, 10);
                         stu_strcat(specials_list->names[specials_index], temp_string);
                         stu_strcat(specials_list->names[specials_index], cnst_ResearchPoints);
+                        ability_value = -1;
                     } break;
                     case HSA_SAGE2:
                     {
@@ -1509,6 +1510,7 @@ void USW_Build_Effect_List(int16_t unit_idx, struct s_UV_List * specials_list, i
                         stu_itoa(ability_value, temp_string, 10);
                         stu_strcat(specials_list->names[specials_index], temp_string);
                         stu_strcat(specials_list->names[specials_index], cnst_ResearchPoints);
+                        ability_value = -1;
                     } break;
                     case HSA_PRAYERMASTER:
                     {
@@ -1519,13 +1521,13 @@ void USW_Build_Effect_List(int16_t unit_idx, struct s_UV_List * specials_list, i
                     {
                         stu_strcpy(specials_list->names[specials_index], cnst_Prayermaster);
                         stu_strcat(specials_list->names[specials_index], cnst_SuperAbStar);
-                        ability_value = ((_UNITS[unit_idx].Level + 1) * 3);
+                        ability_value = (((_UNITS[unit_idx].Level + 1) * 3) / 2);
                     } break;
                     case HSA_AGILITY2:
                     {
                         stu_strcpy(specials_list->names[specials_index], cnst_Agility);
                         stu_strcat(specials_list->names[specials_index], cnst_SuperAbStar);
-                        ability_value = ((_UNITS[unit_idx].Level + 1) * 3);
+                        ability_value = (((_UNITS[unit_idx].Level + 1) * 3) / 2);
                     } break;
                     case HSA_LUCKY:
                     {
@@ -1575,7 +1577,7 @@ void USW_Build_Effect_List(int16_t unit_idx, struct s_UV_List * specials_list, i
             if(_HEROES2[hero_owner_idx]->heroes[unit_type].Casting_Skill > 0)
             {
                 stu_strcpy(specials_list->names[specials_index], cnst_Caster);
-                if(_HEROES2[hero_owner_idx]->heroes[unit_type].Level >= 0)
+                if(_UNITS[unit_idx].Level >= 0)
                 {
                     stu_strcat(specials_list->names[specials_index], cnst_Space_3);
                     if(global_battle_unit->mana_max > global_battle_unit->mana)
@@ -1745,6 +1747,7 @@ void USW_Build_Effect_List(int16_t unit_idx, struct s_UV_List * specials_list, i
             ability_value = global_battle_unit->scout_range;
             stu_strcpy(temp_string, scout_rank[ability_value]);
             stu_strcat(specials_list->names[specials_index], cnst_Space_3);
+            stu_strcat(specials_list->names[specials_index], temp_string);
             specials_list->flags[specials_index] = -1;
             specials_list->picts[specials_index] = (SAMB_INT)special_seg[SPECIAL_ICON_SCOUTING];
             specials_list->helps[specials_index] = HLP_SCOUTING;
@@ -1810,7 +1813,7 @@ void USW_Build_Effect_List(int16_t unit_idx, struct s_UV_List * specials_list, i
             specials_list->helps[specials_index] = HLP_PATHFINDING_Ab;
             specials_index++;
         }
-        else if((global_battle_unit->Move_Flags & MV_FORESTER) != 0)
+        else if((global_battle_unit->Move_Flags & MV_MOUNTAINEER) != 0)
         {
             stu_strcpy(specials_list->names[specials_index], cnst_Mountaineer);
             specials_list->flags[specials_index] = -1;
@@ -1818,7 +1821,7 @@ void USW_Build_Effect_List(int16_t unit_idx, struct s_UV_List * specials_list, i
             specials_list->helps[specials_index] = HLP_MOUNTAINEER_Ab;
             specials_index++;
         }
-        else if((global_battle_unit->Move_Flags & MV_MOUNTAINEER) != 0)
+        else if((global_battle_unit->Move_Flags & MV_FORESTER) != 0)
         {
             stu_strcpy(specials_list->names[specials_index], cnst_Forester);
             specials_list->flags[specials_index] = -1;
@@ -1958,7 +1961,7 @@ void USW_Build_Effect_List(int16_t unit_idx, struct s_UV_List * specials_list, i
         // HealingSpell, FireBallSpell, DoomboltSpell, Immolation, CauseFearSpell, WebSpell, ResistanceToAll, HolyBonus
         for(itr = 0; ((itr < 8) && (specials_index < 39)); itr++)
         {
-            if((USW_Attributes_2[itr].bit_idx & _unit_type_table[unit_type].Attribs_2) != 0)
+            if((USW_Attributes_2[itr].bit_idx & global_battle_unit->Attribs_2) != 0)
             {
                 stu_strcpy(specials_list->names[specials_index], *USW_Attributes_2[itr].name);
                 specials_list->flags[specials_index] = -1;
@@ -2444,7 +2447,7 @@ void ITEM_GetPowerNames(int16_t item_idx, char power_names[5][20], char power_de
     if((_ITEMS[item_idx].moves2 > 0) && (display_count < 5))
     {
         stu_strcpy(power_names[display_count], cnst_Plus_1);
-        stu_itoa(_ITEMS[item_idx].moves2, Temp_String, 10);
+        stu_itoa((_ITEMS[item_idx].moves2 / 2), Temp_String, 10);
         stu_strcat(power_names[display_count], Temp_String);
         stu_strcat(power_names[display_count], cnst_Space_Moves);
         display_count++;
@@ -2909,8 +2912,7 @@ int16_t UV_Remove_Unit_Enchantment(int16_t unit_idx, uint32_t enchantment, char 
         if(water_hazard == ST_TRUE)
         {
             unit_has_windwalking = ST_FALSE;
-            // DONT  if((Unit_Has_WindWalking(unit_idx) == ST_TRUE) || (j_o71p08_Empty_pFxn(unit_idx) == ST_TRUE))
-            if(Unit_Has_WindWalking(unit_idx) == ST_TRUE)
+            if((Unit_Has_WindWalking(unit_idx) == ST_TRUE) || (Unit_Has_WindWalkingItem(unit_idx) == ST_TRUE))
             {
                 unit_has_windwalking = ST_TRUE;
             }
@@ -2921,8 +2923,7 @@ int16_t UV_Remove_Unit_Enchantment(int16_t unit_idx, uint32_t enchantment, char 
             {
                 if(troops[itr] != unit_idx)
                 {
-                    // DONT  if((Unit_Has_WindWalking(troops[itr]) == ST_TRUE) || (j_o71p08_Empty_pFxn(troops[itr]) == ST_TRUE))
-                    if(Unit_Has_WindWalking(troops[itr]) == ST_TRUE)
+                    if((Unit_Has_WindWalking(troops[itr]) == ST_TRUE) || (Unit_Has_WindWalkingItem(troops[itr]) == ST_TRUE))
                     {
                         stack_has_windwalking = ST_TRUE;
                     }

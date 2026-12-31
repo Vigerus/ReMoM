@@ -1509,7 +1509,7 @@ int16_t Unit_Action_Special_Purify(int16_t troop_count, int16_t troops[])
 // WZD o61p12
 int16_t Unit_Action_Special_Meld(int16_t troop_count, int16_t troops[])
 {
-    int16_t melder_at_node;
+    int16_t guardian_spirit;
     int16_t node_idx;
     int16_t Spirit;
     int16_t unit_owner;
@@ -1522,7 +1522,7 @@ int16_t Unit_Action_Special_Meld(int16_t troop_count, int16_t troops[])
     unit_owner = _UNITS[troops[0]].owner_idx;
 
     Spirit = ST_FALSE;
-    melder_at_node = ST_FALSE;
+    guardian_spirit = ST_FALSE;
 
     if(node_idx == ST_UNDEFINED)
     {
@@ -1535,25 +1535,41 @@ int16_t Unit_Action_Special_Meld(int16_t troop_count, int16_t troops[])
         unit_type = _UNITS[unit_idx].type;
         if((_unit_type_table[unit_type].Abilities & UA_MELD) != 0)
         {
-            // cmp     ax, es:[bx+(Guardian_Spirit*24h)+s_SPELL_DATA.Param0]
-            // TODO  if(_UNITS[unit_idx].type == spell_data_table[GUARDIAN_SPIRIT].Param0)
-            // TODO  melder_at_node = ST_TRUE;
-            // TODO  Spirit = ST_TRUE;
-            // TODO  break;
-            // TODO  else
-            // TODO  Spirit = ST_TRUE;
-            melder_at_node = ST_TRUE;
             Spirit = ST_TRUE;
+            if(unit_type == spell_data_table[spl_Guardian_Spirit].unit_type)
+            {
+                guardian_spirit = ST_TRUE;
+                break;
+            }
         }
+    }
 
-        if(Spirit != ST_TRUE)
+    if(Spirit != ST_TRUE)
+    {
+        return ST_FALSE;
+    }
+
+    if(_NODES[node_idx].owner_idx != unit_owner)
+    {
+        if((_NODES[node_idx].flags & NF_WARPED) != 0)
         {
             return ST_FALSE;
         }
-
-        if(_NODES[node_idx].owner_idx != unit_owner)
+        else
         {
-            if((_NODES[node_idx].flags & NF_WARPED) != 0)
+            special_action_flag = 9;
+            return ST_TRUE;
+        }
+    }
+    else
+    {
+        if((_NODES[node_idx].flags & NF_GUARDIAN) != 0)
+        {
+            return ST_FALSE;
+        }
+        else
+        {
+            if(guardian_spirit != ST_TRUE)
             {
                 return ST_FALSE;
             }
@@ -1563,30 +1579,8 @@ int16_t Unit_Action_Special_Meld(int16_t troop_count, int16_t troops[])
                 return ST_TRUE;
             }
         }
-        else
-        {
-            if((_NODES[node_idx].flags & NF_GUARDIAN) != 0)
-            {
-                return ST_FALSE;
-            }
-            else
-            {
-                if(melder_at_node != ST_TRUE)
-                {
-                    return ST_FALSE;
-                }
-                else
-                {
-                    special_action_flag = 9;
-                    return ST_TRUE;
-                }
-            }
-        }
     }
 
-
-
-    // C:\STU\devel\ReMoM\src\UNITSTK.C(1190) : warning C4715: 'Unit_Action_Special_Meld': not all control paths return a value
     return ST_FALSE;
 
 }

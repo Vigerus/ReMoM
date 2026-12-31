@@ -39,6 +39,7 @@ MoO2 Module: shear
 
 /* Forward Declare Static Functions, because out-of-order */
 static void Clipped_Draw_Animated_Sprite(int16_t x1, int16_t y1, int16_t width, int16_t height, int16_t skip_x, int16_t skip_y, SAMB_ptr frame_data);
+static void Clipped_Remap_Draw_Frame(int16_t x1, int16_t y1, int16_t width, int16_t height, int16_t skip_x, int16_t skip_y, SAMB_ptr frame_data);
 
 static TextureRenderParams Texture_Params(uint16_t start_x, uint16_t start_y, uint16_t width, uint16_t col1_hgt, uint16_t ch_slope, uint16_t ch_incr, uint16_t up_slope, uint16_t nl, uint16_t read_off, SAMB_ptr pict_data, uint16_t h_rskip, uint16_t x_vslope, uint16_t x_down, uint16_t x_hslope, uint16_t x_left, uint16_t v_rskip, uint16_t y_vslope, uint16_t y_down, uint16_t y_hslope, uint16_t y_left, uint16_t skip_width, uint16_t min_off, uint16_t max_off)
 {
@@ -1181,10 +1182,7 @@ void Clipped_Draw(int16_t x, int16_t y, SAMB_ptr picture)
     }
     else
     {
-        // MoO2  Module: animate  Remap_Draw_Animated_Sprite(x_start, y_start, frame_data)
-        // TODO  VGA_DrawPartImage_R(start_x, start_y, FLIC_GET_WIDTH(picture), p_FLIC_Frame);
-        // TODO  Clipped_Remap_Draw_Frame__NOP(start_x, start_y, actual_width, actual_height, skip_x, skip_y, frame_data);
-        Clipped_Draw_Animated_Sprite(start_x, start_y, actual_width, actual_height, skip_x, skip_y, frame_data);
+        Clipped_Remap_Draw_Frame(start_x, start_y, actual_width, actual_height, skip_x, skip_y, frame_data);
     }
 
 }
@@ -2578,7 +2576,7 @@ void Clear_Bitmap_Region(int16_t x1, int16_t y1, int16_t x2, int16_t y2, byte_pt
     width  = FLIC_GET_WIDTH(bitm);
     height = FLIC_GET_HEIGHT(bitm);
 
-    if((x1 < width) && (y1 < height) && (x2 > 0) && (y2 > 0))
+    if((x1 < width) && (y1 < height) && (x2 >= 0) && (y2 >= 0))
     {
         if(x1 < 0) { x1 = 0; }
         if(y1 < 0) { y1 = 0; }
@@ -3784,11 +3782,227 @@ static void lbxgfx_draw_pixels_offs_fmt0(int x0, int y0, int width, int h, int s
 
 // WZD s31p02
 // MoO2  Module:   Remap_Clipped_Draw_Animated_Sprite()
-static void Clipped_Remap_Draw_Frame__NOP(int16_t x1, int16_t y1, int16_t width, int16_t height, int16_t skip_x, int16_t skip_y, SAMB_ptr frame_data)
+static void Clipped_Remap_Draw_Frame(int16_t x1, int16_t y1, int16_t width, int16_t height, int16_t skip_x, int16_t skip_y, SAMB_ptr frame_data)
 {
+    uint8_t * screen_start = 0;
+    uint8_t * screen_pos = 0;
+    uint8_t packet_op = 0;
+    uint8_t data_byte = 0;
+    int16_t packet_byte_count = 0;
+    int16_t line_count = 0;
+    uint16_t data_count = 0;
+    uint16_t saved_data_count = 0;
+    uint8_t * remap_palette = 0;
 
-    assert(0);
+    screen_pos = current_video_page + ((y1 * SCREEN_WIDTH) + x1);
 
+    CS031_skip_y = skip_y;
+    CS031_width = width;
+    CS031_height = height;
+
+    data_count = skip_x;
+    if(data_count != 0)
+    {
+        do
+        {
+            packet_op = *frame_data++;
+            packet_byte_count = *frame_data++;
+            if(packet_op == 0xFF) { frame_data--; }
+            else { frame_data += (((packet_op << 8) | packet_byte_count) & 0x7FFF); }
+        } while(--data_count != 0);
+    }
+
+loop_lines:
+    screen_start = screen_pos;
+    data_byte = *frame_data++;
+    if(data_byte == 0xFF) { goto next_column; }
+    packet_op = data_byte;
+    packet_byte_count = (int16_t)((packet_op << 8) | *frame_data++);
+    if(packet_op >= 0x80) { goto decode_packet; }
+
+    /* copy packet: each sequence is a skip, a count, and count pixels */
+    line_count = CS031_skip_y;
+copy_consume_skip_y:
+    if(line_count == 0) { goto copy_sequence_pre1; }
+    data_count = frame_data[1];
+    line_count -= data_count;
+    if(line_count <= 0) { goto copy_sequence_pre2; }
+    data_count = *frame_data++;
+    line_count -= data_count;
+    if(line_count < 0) { goto copy_sequence_pre3; }
+    frame_data++;
+    frame_data += data_count;
+    packet_byte_count -= 2;
+    packet_byte_count -= data_count;
+    if(packet_byte_count != 0) { goto copy_consume_skip_y; }
+    goto next_column;
+
+copy_sequence_pre1:
+    line_count = CS031_height;
+copy_sequence_start:
+    data_count = frame_data[1];
+copy_sequence_start_loop:
+    line_count -= data_count;
+    screen_pos += (data_count * SCREEN_WIDTH);
+    data_count = *frame_data++;
+    frame_data++;
+    packet_byte_count -= 2;
+    packet_byte_count -= data_count;
+copy_loop_height:
+    line_count--;
+    if(line_count < 0) { goto copy_end_loop_height; }
+    data_byte = *frame_data++;
+    if(data_byte >= 232) { *screen_pos = remap_color_palettes[((data_byte - 232) * 256) + *screen_pos]; }
+    else { *screen_pos = data_byte; }
+    screen_pos += SCREEN_WIDTH;
+    if(--data_count != 0) { goto copy_loop_height; }
+    if(packet_byte_count >= 1) { goto copy_sequence_start; }
+
+next_column:
+    screen_pos = screen_start;
+    CS031_width--;
+    if(CS031_width == 0) { return; }
+    screen_pos++;
+    goto loop_lines;
+
+copy_end_loop_height:
+    frame_data += data_count;
+    if(packet_byte_count >= 1) { goto copy_sequence_start; }
+    goto next_column;
+
+copy_sequence_pre2:
+    line_count = -line_count;
+    data_count = line_count;
+    line_count = CS031_height;
+    goto copy_sequence_start_loop;
+
+copy_sequence_pre3:
+    frame_data++;
+    packet_byte_count -= 2;
+    packet_byte_count -= data_count;
+    frame_data += line_count;
+    frame_data += data_count;
+    line_count = -line_count;
+    data_count = line_count;
+    line_count = CS031_height;
+    goto copy_loop_height;
+
+    /* decode packet: as copy, but a byte >= 224 is a run of ((byte & 31) + 1) copies of the next byte */
+decode_packet:
+    packet_byte_count &= 0x7FFF;
+    line_count = CS031_skip_y;
+decode_check_skip_y:
+    if(line_count == 0) { goto decode_pre1; }
+    data_count = frame_data[1];
+    line_count -= data_count;
+    if(line_count < 0) { goto decode_pre2; }
+    data_count = *frame_data++;
+    frame_data++;
+    packet_byte_count -= 2;
+    packet_byte_count -= data_count;
+decode_loop_sequence:
+    data_byte = *frame_data++;
+    if(data_byte >= 224) { goto decode_skip_run; }
+    line_count--;
+    if(line_count < 0) { goto decode_skip_ends_on_pixel; }
+    if(--data_count != 0) { goto decode_loop_sequence; }
+    if(packet_byte_count >= 1) { goto decode_check_skip_y; }
+    goto next_column;
+
+decode_skip_ends_on_pixel:
+    data_count += line_count;
+    line_count = CS031_height;
+    line_count--;
+    data_count++;
+    goto decode_put_pixel;
+
+decode_skip_run:
+    data_byte = ((data_byte & 31) + 1);
+    frame_data++;
+    line_count -= data_byte;
+    if(line_count < 0) { goto decode_skip_ends_in_run; }
+    data_count--;
+    if(--data_count != 0) { goto decode_loop_sequence; }
+    if(packet_byte_count >= 1) { goto decode_check_skip_y; }
+    goto next_column;
+
+decode_pre2:
+    line_count = -line_count;
+    data_count = line_count;
+    line_count = CS031_height;
+    goto decode_do_sequence;
+
+decode_skip_ends_in_run:
+    frame_data--;
+    data_byte = *frame_data++;
+    saved_data_count = data_count;
+    line_count = -line_count;
+    data_count = line_count;
+    line_count = CS031_height;
+    goto decode_run_check;
+
+decode_pre1:
+    line_count = CS031_height;
+decode_start_sequence:
+    data_count = frame_data[1];
+decode_do_sequence:
+    line_count -= data_count;
+    screen_pos += (data_count * SCREEN_WIDTH);
+    data_count = *frame_data++;
+    frame_data++;
+    packet_byte_count -= 2;
+    packet_byte_count -= data_count;
+decode_loop_height:
+    line_count--;
+    if(line_count < 0) { goto decode_end_sequence; }
+    data_byte = *frame_data++;
+    if(data_byte >= 224) { goto decode_run; }
+decode_put_pixel:
+    if(data_byte >= 232) { *screen_pos = remap_color_palettes[((data_byte - 232) * 256) + *screen_pos]; }
+    else { *screen_pos = data_byte; }
+    screen_pos += SCREEN_WIDTH;
+    if(--data_count != 0) { goto decode_loop_height; }
+    if(packet_byte_count >= 1) { goto decode_start_sequence; }
+    goto next_column;
+
+decode_run:
+    data_byte = ((data_byte & 31) + 1);
+    saved_data_count = data_count;
+    data_count = data_byte;
+    data_byte = *frame_data++;
+    line_count++;
+decode_run_check:
+    if(data_byte >= 232) { goto decode_remap_run; }
+decode_run_loop:
+    line_count--;
+    if(line_count < 0) { goto decode_run_clipped; }
+    *screen_pos = data_byte;
+    screen_pos += SCREEN_WIDTH;
+    if(--data_count != 0) { goto decode_run_loop; }
+decode_run_done:
+    data_count = saved_data_count;
+    data_count--;
+    if(--data_count != 0) { goto decode_loop_height; }
+    if(packet_byte_count >= 1) { goto decode_start_sequence; }
+    goto next_column;
+
+decode_run_clipped:
+    data_count = saved_data_count;
+    data_count -= 2;
+decode_end_sequence:
+    frame_data += data_count;
+    if(packet_byte_count >= 1) { goto decode_start_sequence; }
+    goto next_column;
+
+decode_remap_run:
+    remap_palette = (remap_color_palettes + ((data_byte - 232) * 256));
+decode_remap_run_loop:
+    line_count--;
+    if(line_count < 0) { goto decode_run_clipped; }
+    *screen_pos = remap_palette[*screen_pos];
+    screen_pos += SCREEN_WIDTH;
+    if(--data_count != 0) { goto decode_remap_run_loop; }
+    goto decode_run_done;
 }
 
 
@@ -4068,8 +4282,7 @@ void Remap_Draw_Picture_ASM(int16_t x_start, int16_t y_start, int16_t ofst, byte
 
             if(data_byte != ST_TRANSPARENT)  /* skip */
             {
-                // TODO  ¿ should be `if(data_byte >= 232) ?
-                if(data_byte >= 233)  /* remap colors */
+                if(data_byte >= 232)  /* remap colors */
                 {
                     remap_block = data_byte - 232;  /* index of picture_remap_color_list[] */
                     remap_block_index = *screen_pos;  // MoO2: "screen_data"

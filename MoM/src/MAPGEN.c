@@ -7041,7 +7041,7 @@ int16_t Get_Useable_City_Area_NewGame(int16_t city_wx, int16_t city_wy, int16_t 
                     square_x += WORLD_WIDTH;
                 }
 
-                if(square_x > WORLD_WIDTH)  // BUGBUG should be >= ?
+                if(square_x >= WORLD_WIDTH)
                 {
                     square_x -= WORLD_WIDTH;
                 }

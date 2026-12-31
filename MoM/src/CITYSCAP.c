@@ -3067,7 +3067,7 @@ void Outpost_Cityscape_Draw(int16_t city_idx, int16_t x_start, int16_t y_start)
     city_wy = _CITIES[city_idx].wy;
     city_wp = _CITIES[city_idx].wp;
 
-    Set_Window(x_start, y_start, (x_start + 65), (y_start + 71));
+    Set_Window(x_start, y_start, (x_start + 71), (y_start + 65));
 
     if(_CITIES[city_idx].enchantments[GAIAS_BLESSING] != 0)
     {
@@ -3127,7 +3127,7 @@ void Outpost_Cityscape_Draw(int16_t city_idx, int16_t x_start, int16_t y_start)
     if(_CITIES[city_idx].enchantments[CLOUD_OF_SHADOW] != 0)
     {
         Set_Animation_Frame(cityscape_background_arcanus_darkcloud_seg, 0);
-        for(itr_anim = 0; itr_anim < cityscape_bldg_anim_ctr; itr_anim++)
+        for(itr_anim = 0; itr_anim <= cityscape_bldg_anim_ctr; itr_anim++)
         {
 
             Clipped_Draw((x_start - 65), y_start, cityscape_background_arcanus_darkcloud_seg);
@@ -3137,7 +3137,7 @@ void Outpost_Cityscape_Draw(int16_t city_idx, int16_t x_start, int16_t y_start)
     if(_CITIES[city_idx].enchantments[HEAVENLY_LIGHT] != 0)
     {
         Set_Animation_Frame(cityscape_background_arcanus_alkar_seg, 0);
-        for(itr_anim = 0; itr_anim < cityscape_bldg_anim_ctr; itr_anim++)
+        for(itr_anim = 0; itr_anim <= cityscape_bldg_anim_ctr; itr_anim++)
         {
 
             Clipped_Draw((x_start - 65), y_start, cityscape_background_arcanus_alkar_seg);
@@ -3147,7 +3147,7 @@ void Outpost_Cityscape_Draw(int16_t city_idx, int16_t x_start, int16_t y_start)
     if(_CITIES[city_idx].enchantments[CHAOS_RIFT] != 0)
     {
         Set_Animation_Frame(cityscape_background_arcanus_chaosrift_seg, 0);
-        for(itr_anim = 0; itr_anim < cityscape_bldg_anim_ctr; itr_anim++)
+        for(itr_anim = 0; itr_anim <= cityscape_bldg_anim_ctr; itr_anim++)
         {
 
             Clipped_Draw((x_start - 65), y_start, cityscape_background_arcanus_chaosrift_seg);

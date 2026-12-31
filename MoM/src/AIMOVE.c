@@ -7369,18 +7369,15 @@ void AI_Choose_War_Landmass(int16_t player_idx)
                     // DNE
                 } break;
 
-                case lmt_Own:
-                {
-                    reevaluate_the_current_plane = ST_FALSE;
-                } break;
-
                 case lmt_Contested:
+                case lmt_NoOwnCity:
                 {
                     reevaluate_the_current_plane = ST_FALSE;
                 } break;
 
-                case lmt_NoOwnCity:
+                case lmt_Own:
                 case lmt_NoOwnCityAndAllyHasCity:
+                case lmt_Leaveable:
                 {
                     for(itr_players = 0; itr_players < NUM_PLAYERS; itr_players++)
                     {
@@ -7435,7 +7432,7 @@ void AI_Choose_War_Landmass(int16_t player_idx)
                     }
                 } break;
 
-                case lmt_Leaveable:
+                case lmt_NoTargets:
                 {
                     reevaluate_the_current_plane = ST_TRUE;
                 } break;

@@ -1725,7 +1725,7 @@ int16_t Newgame_Screen_0(void)
         magic_set.Difficulty = 0;
     }
     if(
-        (magic_set.Opponents < 0)
+        (magic_set.Opponents < 1)
         ||
         (magic_set.Opponents > 4)
     )

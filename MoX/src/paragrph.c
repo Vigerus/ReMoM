@@ -891,7 +891,7 @@ int16_t Get_Paragraph_Max_Width(int16_t max_width, char * string, int16_t print_
             } break;
             case 2:
             {
-                xc = ((paragraph_line_x_end[itr] - paragraph_line_x_start[itr]) / 2);
+                xc = ((paragraph_line_x_end[itr] + paragraph_line_x_start[itr]) / 2);
                 x1 = (xc - (width / 2));
                 x2 = (xc + (width / 2));
             } break;

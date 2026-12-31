@@ -752,10 +752,10 @@ void Cast_Resurrection(int16_t player_idx)
 
     if(
         (_units < 980)
-        ||
+        &&
         (
             (_units < 950)
-            &&
+            ||
             (player_idx == HUMAN_PLAYER_IDX)
         )
     )

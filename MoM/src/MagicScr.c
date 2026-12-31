@@ -822,7 +822,7 @@ if( (mana_stave_pct_pos     + IDK  ) < 0) { research_stave_pct_pos = (mana_stave
                 } \
                 if((mana_stave_pct_pos + IDK) < 0) \
                 { \
-                    research_stave_pct_pos = (mana_stave_pct_pos + IDK); \
+                    research_stave_pct_pos += (mana_stave_pct_pos + IDK); \
                     mana_stave_pct_pos = 0; \
                 } else { \
                     mana_stave_pct_pos += IDK; \
@@ -965,7 +965,7 @@ void Magic_Screen_Draw(void)
                 }
                 if((mana_stave_pct_pos + IDK) < 0)
                 {
-                    research_stave_pct_pos = (mana_stave_pct_pos + IDK);
+                    research_stave_pct_pos += (mana_stave_pct_pos + IDK);
                     mana_stave_pct_pos = 0;
                 }
                 else
@@ -1026,7 +1026,7 @@ void Magic_Screen_Draw(void)
                 }
                 if((mana_stave_pct_pos + IDK) < 0)
                 {
-                    skill_stave_pct_pos = (mana_stave_pct_pos + IDK);
+                    skill_stave_pct_pos += (mana_stave_pct_pos + IDK);
                     mana_stave_pct_pos = 0;
                 }
                 else
@@ -1087,7 +1087,7 @@ void Magic_Screen_Draw(void)
                 }
                 if((skill_stave_pct_pos + IDK) < 0)
                 {
-                    research_stave_pct_pos = (skill_stave_pct_pos + IDK);
+                    research_stave_pct_pos += (skill_stave_pct_pos + IDK);
                     skill_stave_pct_pos = 0;
                 }
                 else

@@ -1392,9 +1392,9 @@ int16_t Cast_Transmute(int16_t player_idx)
         )
         {
 
-            Spell_Animation_Load_Sound_Effect(spl_Change_Terrain);
+            Spell_Animation_Load_Sound_Effect(spl_Transmute);
 
-            Spell_Animation_Load_Graphics(spl_Change_Terrain);
+            Spell_Animation_Load_Graphics(spl_Transmute);
 
             Spell_Animation_Screen(scsv1, scsv2, scsv3);
 

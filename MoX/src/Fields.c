@@ -3634,6 +3634,8 @@ void Draw_Field(int16_t field_num, int16_t up_down_flag)
                 // ~ access Param3/4 as an unsigned 2-byte value, treat that value as a pointer to a signed 2-byte value, dereference that pointer to assign a signed 2-byte value
                 // *( (int16_t *) ( (uint16_t) p_fields[field_num].Param3 ) ) = grid_x;
                 // *( (int16_t *) ( (uint16_t) p_fields[field_num].Param4 ) ) = grid_y;
+                SETMAX(grid_x, ((p_fields[field_num].x2 - p_fields[field_num].x1) / p_fields[field_num].Param1));
+                SETMAX(grid_y, ((p_fields[field_num].y2 - p_fields[field_num].y1) / p_fields[field_num].Param2));
                 *((int64_t *)p_fields[field_num].Param3) = grid_x;
                 *((int64_t *)p_fields[field_num].Param4) = grid_y;
             }

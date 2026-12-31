@@ -511,8 +511,8 @@ void AI_Landmass_Values_And_Strengths(int16_t player_idx)
         landmass_idx = _landmasses[((wp * WORLD_SIZE) + (_CITIES[itr].wy * WORLD_WIDTH) + _CITIES[itr].wx)];
         if(landmass_idx < NUM_LANDMASSES)
         {
-            _ai_landmass_own_values[wp][landmass_idx] = _ai_all_own_city_values[itr];
-            _ai_landmass_enemy_values[wp][landmass_idx] = _ai_all_enemy_city_values[itr];
+            _ai_landmass_own_values[wp][landmass_idx] += _ai_all_own_city_values[itr];
+            _ai_landmass_enemy_values[wp][landmass_idx] += _ai_all_enemy_city_values[itr];
         }
     }
 

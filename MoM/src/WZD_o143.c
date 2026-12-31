@@ -928,7 +928,7 @@ void Reset_City_Road_Connection_Bitfields(void)
     for(itr_cities = 0; itr_cities < _cities; itr_cities++)
     {
         candidate_index = 0;
-        if(((_cities / 8) + 1) > candidate_index)
+        while(((_cities / 8) + 1) > candidate_index)
         {
             _CITIES[itr_cities].road_connections[candidate_index] = 0;
             candidate_index++;

@@ -709,7 +709,7 @@ int16_t Selection_Box(int16_t item_count, char ** list_text, int16_t multi_page,
         {
             if(selectbox_multi == ST_TRUE)
             {
-                y2 = selectbox_y1 + FLIC_Get_Height(selectbd_top_seg) + (FLIC_Get_Height(selectbk_buttons_seg[0]) * (itr + 1));
+                y2 = selectbox_y1 + FLIC_Get_Height(selectbd_top_seg) + (FLIC_Get_Height(selectbk_buttons_seg[0]) * (itr + 1)) - 1;
                 x2 = selectbox_x2 - FLIC_Get_Width(selectbd_right_seg);
                 y1 = selectbox_y1 + FLIC_Get_Height(selectbd_top_seg) + (FLIC_Get_Height(selectbk_buttons_seg[0]) * itr);
                 x1 = selectbox_x1 + FLIC_Get_Width(selectbd_left_seg) + FLIC_Get_Width(selectbd_scroll_seg);
@@ -718,7 +718,7 @@ int16_t Selection_Box(int16_t item_count, char ** list_text, int16_t multi_page,
             }
             else
             {
-                y2 = selectbox_y1 + FLIC_Get_Height(selectbd_top_seg) + (FLIC_Get_Height(selectbk_buttons_seg[0]) * (itr + 1));
+                y2 = selectbox_y1 + FLIC_Get_Height(selectbd_top_seg) + (FLIC_Get_Height(selectbk_buttons_seg[0]) * (itr + 1)) - 1;
                 x2 = selectbox_x2 - FLIC_Get_Width(selectbd_right_seg);
                 y1 = selectbox_y1 + FLIC_Get_Height(selectbd_top_seg) + (FLIC_Get_Height(selectbk_buttons_seg[0]) * itr);
                 x1 = selectbox_x1 + FLIC_Get_Width(selectbd_left_seg);
@@ -732,61 +732,12 @@ int16_t Selection_Box(int16_t item_count, char ** list_text, int16_t multi_page,
 
             if(selectbox_first_item > 0)
             {
-// mov     ax, -1
-// push    ax                              ; help
-// mov     ax, offset str_empty_string__ovr149
-// push    ax                              ; hotkey
-// push    [selectbk_top_arrow_seg]        ; pict_seg
-// mov     ax, offset str_empty_string__ovr149
-// push    ax                              ; string
-// push    [selectbd_top_seg]              ; pict_seg
-// call    FLIC_Get_Height                 ; returns the draw height of an LBX image
-// mov     dx, [selectbox_y1]
-// add     dx, ax
-// add     dx, 3
-// push    dx                              ; ymin
-// push    [selectbd_left_seg]             ; pict_seg
-// call    FLIC_Get_Width
-// mov     dx, [selectbox_x1]
-// add     dx, ax
-// add     dx, 4
-// push    dx                              ; xmin
-// call    Add_Button_Field
-// mov     [bp+Up_Arrow_Ctrl_Index], ax
+                Up_Arrow_Ctrl_Index = Add_Button_Field((selectbox_x1 + FLIC_Get_Width(selectbd_left_seg) + 4), (selectbox_y1 + FLIC_Get_Height(selectbd_top_seg) + 3), str_empty_string__ovr149, selectbk_top_arrow_seg, str_empty_string__ovr149, ST_UNDEFINED);
             }
 
             if((selectbox_first_item + item_count) < selectbox_list_count)
             {
-// mov     ax, -1
-// push    ax                              ; help
-// mov     ax, offset str_empty_string__ovr149
-// push    ax                              ; hotkey
-// push    [selectbk_bottom_arrow_seg]     ; pict_seg
-// mov     ax, offset str_empty_string__ovr149
-// push    ax                              ; string
-// push    [selectbd_bottom_seg]           ; pict_seg
-// call    FLIC_Get_Height                 ; returns the draw height of an LBX image
-// pop     cx
-// mov     dx, [selectbox_y2]
-// sub     dx, ax
-// add     dx, -2
-// push    dx
-// push    [selectbk_bottom_arrow_seg]     ; pict_seg
-// call    FLIC_Get_Height                 ; returns the draw height of an LBX image
-// pop     cx
-// pop     dx
-// sub     dx, ax
-// push    dx                              ; ymin
-// push    [selectbd_left_seg]             ; pict_seg
-// call    FLIC_Get_Width
-// pop     cx
-// mov     dx, [selectbox_x1]
-// add     dx, ax
-// add     dx, 4
-// push    dx                              ; xmin
-// call    Add_Button_Field
-// add     sp, 0Ch
-// mov     [bp+Down_Arrow_Ctrl_Index], ax
+                Down_Arrow_Ctrl_Index = Add_Button_Field((selectbox_x1 + FLIC_Get_Width(selectbd_left_seg) + 4), (selectbox_y2 - FLIC_Get_Height(selectbd_bottom_seg) - 2 - FLIC_Get_Height(selectbk_bottom_arrow_seg)), str_empty_string__ovr149, selectbk_bottom_arrow_seg, str_empty_string__ovr149, ST_UNDEFINED);
             }
 
         }

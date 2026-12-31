@@ -575,7 +575,7 @@ void Conquest_Animation_Draw(void)
                     &&
                     (
                         (m_conquest_anim_stage == 11)
-                        ||
+                        &&
                         (magic_set.sound_effects == ST_TRUE)
                     )
                 )
@@ -852,9 +852,11 @@ void Win_Animation(int16_t player_idx)
     {
         case 1:  { hands_type = 20; } break;
         case 2:  { hands_type = 19; } break;
-        case 3:  { hands_type = 21; } break;
-        case 4:  { hands_type = 22; } break;
-        case 5:  { hands_type = 18; } break;
+        case 5:  { hands_type = 21; } break;
+        case 7:  { hands_type = 22; } break;
+        case 9:
+        case 11:
+        case 13: { hands_type = 18; } break;
         default: { hands_type = 17; } break;
     }
     // WIN.LBX, 017  "MHANDS"   "male hands"

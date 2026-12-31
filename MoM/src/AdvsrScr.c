@@ -24,6 +24,7 @@
 #include "Explore.h"
 #include "MainScr_Maps.h"
 #include "MOM_SCR.h"
+#include "NEXTTURN.h"
 #include "REPORT.h"
 #include "Spellbook.h"
 #include "Surveyor.h"
@@ -676,7 +677,7 @@ void TaxCollector_Window(void)
         _players[_current_player_idx].tax_rate = selection;
     }
 
-    // TODO  CTY_RecalculateAll();
+    All_City_Calculations();
 
 }
 

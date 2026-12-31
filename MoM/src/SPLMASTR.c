@@ -507,7 +507,7 @@ void Spellbook_Mana_Adder_Draw(void)
 
     Draw((x_start - 4), (y_start + 1), m_extra_mana_background_seg);
 
-    g_spell_scratch_int = (int16_t)(((int32_t)(_xtra_mana_pos - 3) * spell_data_table[g_active_spell_idx].casting_cost) / 100);  // extra mana amount
+    g_spell_scratch_int = (int16_t)(((int32_t)(_xtra_mana_pos - 3) * ((int32_t)spell_data_table[g_active_spell_idx].casting_cost * 4)) / 100);  // extra mana amount
 
     stu_strcpy(string, str_PLUS_SIGN__ovr136);
 
